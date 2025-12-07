@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
-import { X, Type, Link, FileText, Phone, Hash } from 'lucide-react';
+import { X, Type, Link, FileText, Phone, Hash, UploadCloud } from 'lucide-react';
 
 export default function AddItemModal({ onClose }) {
     const [type, setType] = useState('note');
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
+    const [file, setFile] = useState(null);
     const [loading, setLoading] = useState(false);
 
     const handleSubmit = async (e) => {
@@ -13,16 +14,41 @@ export default function AddItemModal({ onClose }) {
         setLoading(true);
 
         try {
+            let finalContent = content;
+            let finalTitle = title;
+
+            if (type === 'file' && file) {
+                const fileExt = file.name.split('.').pop();
+                const fileName = `${Math.random()}.${fileExt}`;
+                const filePath = `${fileName}`;
+
+                // Upload file to Supabase Storage
+                const { error: uploadError } = await supabase.storage
+                    .from('files')
+                    .upload(filePath, file);
+
+                if (uploadError) throw uploadError;
+
+                // Get Public URL
+                const { data: { publicUrl } } = supabase.storage
+                    .from('files')
+                    .getPublicUrl(filePath);
+
+                finalContent = publicUrl;
+                if (!finalTitle) finalTitle = file.name;
+            }
+
             const { error } = await supabase.from('items').insert({
                 type,
-                title,
-                content,
+                title: finalTitle,
+                content: finalContent,
             });
 
             if (error) throw error;
             onClose();
         } catch (error) {
-            alert(error.message);
+            console.error('Error adding item:', error);
+            alert(error.message || 'Error occurred while adding item.');
         } finally {
             setLoading(false);
         }
@@ -82,22 +108,42 @@ export default function AddItemModal({ onClose }) {
                         />
                     </div>
 
-                    <div>
-                        <textarea
-                            placeholder={type === 'link' ? "Paste URL here..." : "Start typing..."}
-                            value={content}
-                            onChange={(e) => setContent(e.target.value)}
-                            onPaste={handleSmartPaste}
-                            required
-                            rows={6}
-                            className="input-field resize-none"
-                        />
-                    </div>
+                    {type === 'file' ? (
+                        <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center hover:border-primary-500 dark:hover:border-primary-500 transition-colors">
+                            <input
+                                type="file"
+                                id="file-upload"
+                                className="hidden"
+                                onChange={(e) => setFile(e.target.files[0])}
+                            />
+                            <label htmlFor="file-upload" className="cursor-pointer flex flex-col items-center gap-2">
+                                <UploadCloud size={40} className="text-gray-400" />
+                                <span className="text-sm text-gray-600 dark:text-gray-300">
+                                    {file ? file.name : "Click to upload a file"}
+                                </span>
+                                <span className="text-xs text-gray-400">
+                                    Max size: 5MB
+                                </span>
+                            </label>
+                        </div>
+                    ) : (
+                        <div>
+                            <textarea
+                                placeholder={type === 'link' ? "Paste URL here..." : "Start typing..."}
+                                value={content}
+                                onChange={(e) => setContent(e.target.value)}
+                                onPaste={handleSmartPaste}
+                                required
+                                rows={6}
+                                className="input-field resize-none"
+                            />
+                        </div>
+                    )}
 
                     <div className="pt-2">
                         <button
                             type="submit"
-                            disabled={loading}
+                            disabled={loading || (type === 'file' && !file)}
                             className="w-full py-3 bg-gradient-to-r from-primary-500 to-purple-600 hover:from-primary-600 hover:to-purple-700 text-white rounded-lg font-medium shadow-md hover:shadow-lg transition-all active:scale-[0.98] disabled:opacity-50"
                         >
                             {loading ? 'Saving...' : 'Create Item'}

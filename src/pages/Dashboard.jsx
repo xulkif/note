@@ -113,8 +113,8 @@ export default function Dashboard() {
                             key={type}
                             onClick={() => setFilterType(type)}
                             className={`px-4 py-2 rounded-lg text-sm font-medium capitalize whitespace-nowrap transition-all duration-200 ${filterType === type
-                                    ? 'bg-gradient-to-r from-primary-500 to-purple-600 text-white shadow-md'
-                                    : 'bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700'
+                                ? 'bg-gradient-to-r from-primary-500 to-purple-600 text-white shadow-md'
+                                : 'bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700'
                                 }`}
                         >
                             {type}
@@ -163,7 +163,8 @@ export default function Dashboard() {
             {/* Mobile FAB */}
             <button
                 onClick={() => setIsAddModalOpen(true)}
-                className="md:hidden fixed bottom-6 right-6 p-4 bg-gradient-to-r from-primary-500 to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl active:scale-95 transition-all z-20"
+                className="md:hidden fixed bottom-6 right-6 p-4 bg-gradient-to-r from-primary-500 to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl active:scale-95 transition-all z-50"
+                style={{ touchAction: 'manipulation' }}
             >
                 <Plus size={24} />
             </button>
