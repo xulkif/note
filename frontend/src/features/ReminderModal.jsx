@@ -63,7 +63,7 @@ export default function ReminderModal({ item, onClose }) {
                         <div>
                             <label className="block text-sm font-medium mb-1 dark:text-gray-300">Date</label>
                             <div className="relative">
-                                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={18} />
                                 <input
                                     type="date"
                                     value={date}
@@ -78,7 +78,7 @@ export default function ReminderModal({ item, onClose }) {
                         <div>
                             <label className="block text-sm font-medium mb-1 dark:text-gray-300">Time</label>
                             <div className="relative">
-                                <Clock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                <Clock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={18} />
                                 <input
                                     type="time"
                                     value={time}
