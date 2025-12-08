@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabaseClient';
 import ItemCard from '../components/ItemCard';
 import AddItemModal from '../features/AddItemModal';
 import EditItemModal from '../features/EditItemModal';
+import ReminderModal from '../features/ReminderModal';
 import { Search, Filter, Plus, ArrowUpDown, ArrowDown, ArrowUp } from 'lucide-react';
 
 export default function Dashboard() {
@@ -13,6 +14,7 @@ export default function Dashboard() {
     const [sortOrder, setSortOrder] = useState('newest'); // newest, oldest, title
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [editingItem, setEditingItem] = useState(null);
+    const [reminderItem, setReminderItem] = useState(null);
 
     useEffect(() => {
         fetchItems();
@@ -32,6 +34,24 @@ export default function Dashboard() {
     const handleDelete = async (id) => {
         if (!confirm('Are you sure you want to delete this item?')) return;
 
+        const itemToDelete = items.find(item => item.id === id);
+
+        // If it's a file, delete from storage first
+        if (itemToDelete && itemToDelete.type === 'file' && itemToDelete.content) {
+            try {
+                // Extract filename from URL
+                // URL format: .../public/files/filename.ext
+                const fileUrl = itemToDelete.content;
+                const fileName = fileUrl.split('/').pop();
+
+                if (fileName) {
+                    await supabase.storage.from('files').remove([fileName]);
+                }
+            } catch (err) {
+                console.error('Error deleting file from storage:', err);
+            }
+        }
+
         const { error } = await supabase.from('items').delete().eq('id', id);
         if (!error) {
             setItems(items.filter(item => item.id !== id));
@@ -40,6 +60,10 @@ export default function Dashboard() {
 
     const handleEdit = (item) => {
         setEditingItem(item);
+    };
+
+    const handleSetReminder = (item) => {
+        setReminderItem(item);
     };
 
     const sortedItems = [...items].sort((a, b) => {
@@ -113,8 +137,8 @@ export default function Dashboard() {
                             key={type}
                             onClick={() => setFilterType(type)}
                             className={`px-4 py-2 rounded-lg text-sm font-medium capitalize whitespace-nowrap transition-all duration-200 ${filterType === type
-                                ? 'bg-gradient-to-r from-primary-500 to-purple-600 text-white shadow-md'
-                                : 'bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700'
+                                    ? 'bg-gradient-to-r from-primary-500 to-purple-600 text-white shadow-md'
+                                    : 'bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700'
                                 }`}
                         >
                             {type}
@@ -146,6 +170,7 @@ export default function Dashboard() {
                             item={item}
                             onDelete={() => handleDelete(item.id)}
                             onEdit={() => handleEdit(item)}
+                            onSetReminder={() => handleSetReminder(item)}
                         />
                     ))}
                 </div>
@@ -185,6 +210,14 @@ export default function Dashboard() {
                         setEditingItem(null);
                         fetchItems();
                     }}
+                />
+            )}
+
+            {/* Reminder Modal */}
+            {reminderItem && (
+                <ReminderModal
+                    item={reminderItem}
+                    onClose={() => setReminderItem(null)}
                 />
             )}
         </div>

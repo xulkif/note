@@ -1,16 +1,40 @@
-# React + Vite
+# NoteBook 📝
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern, interactive NoteBook web application with Telegram Mini App integration.
 
-Currently, two official plugins are available:
+## Features
+- **Dashboard**: Organize notes, links, files, and numbers.
+- **Add Items**: Smart detection of links and content.
+- **Theme**: Premium Dark/Light mode support.
+- **Backend**: Telegram Bot integration for reminders.
+- **Supabase**: Auth, Database and Realtime.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Setup Instructions
 
-## React Compiler
+### 1. Database Setup (Supabase)
+1. Create a new Supabase project.
+2. Go to the **SQL Editor** in your Supabase dashboard.
+3. Run the content of `supabase_schema.sql` located in the project root.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 2. Frontend Setup
+1. Navigate to `frontend`.
+2. Create `.env` (already done if you followed instructions):
+   ```
+   VITE_SUPABASE_URL=your_project_url
+   VITE_SUPABASE_ANON_KEY=your_anon_key
+   ```
+3. Install dependencies: `npm install`
+4. Run locally: `npm run dev`
 
-## Expanding the ESLint configuration
+### 3. Backend Setup (Telegram Bot)
+1. Navigate to `backend`.
+2. Create `.env` based on `.env.example`.
+   - Get `TELEGRAM_BOT_TOKEN` from @BotFather.
+   - Get `SUPABASE_SERVICE_KEY` from Supabase Project Settings > API.
+3. Install dependencies: `npm install`
+4. Run server: `node server.js`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Deployment
+- **Frontend**: Deploy `frontend` to Vercel/Netlify.
+- **Backend**: Deploy `backend` to a Node.js hosting (Render/Railway/Heroku).
+- **Telegram**: Set the WebApp URL in BotFather to your deployed frontend URL.

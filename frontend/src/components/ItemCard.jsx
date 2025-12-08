@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { FileText, Link as LinkIcon, File as FileIcon, Phone, MoreVertical, Calendar, Hash, Edit2, Trash2, Download, Copy } from 'lucide-react';
+import { FileText, Link as LinkIcon, File as FileIcon, Phone, MoreVertical, Calendar, Hash, Edit2, Trash2, Download, Copy, Bell } from 'lucide-react';
 
 const typeIcons = {
     note: <FileText size={20} className="text-yellow-500" />,
@@ -17,7 +17,7 @@ const typeColors = {
     other: 'from-gray-400 to-slate-500',
 };
 
-export default function ItemCard({ item, onDelete, onEdit }) {
+export default function ItemCard({ item, onDelete, onEdit, onSetReminder }) {
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef(null);
     const date = new Date(item.created_at).toLocaleDateString();
@@ -43,14 +43,19 @@ export default function ItemCard({ item, onDelete, onEdit }) {
         if (item.file_url) {
             window.open(item.file_url, '_blank');
         } else {
-            // Create a text file download
-            const blob = new Blob([item.content], { type: 'text/plain' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${item.title || 'untitled'}.txt`;
-            a.click();
-            URL.revokeObjectURL(url);
+            // For text content, create a blob and download
+            // If content is a URL (type 'file' old format or 'link'), open it
+            if (item.type === 'file' && item.content.startsWith('http')) {
+                window.open(item.content, '_blank');
+            } else {
+                const blob = new Blob([item.content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${item.title || 'untitled'}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
         }
         setMenuOpen(false);
     };
@@ -71,13 +76,20 @@ export default function ItemCard({ item, onDelete, onEdit }) {
 
                 {/* Dropdown Menu */}
                 {menuOpen && (
-                    <div className="absolute right-0 top-8 w-40 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-10 overflow-hidden">
+                    <div className="absolute right-0 top-8 w-44 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-10 overflow-hidden">
                         <button
                             onClick={() => { onEdit(); setMenuOpen(false); }}
                             className="w-full px-4 py-2.5 text-left text-sm flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
                         >
                             <Edit2 size={16} className="text-blue-500" />
                             Edit
+                        </button>
+                        <button
+                            onClick={() => { onSetReminder && onSetReminder(); setMenuOpen(false); }}
+                            className="w-full px-4 py-2.5 text-left text-sm flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                        >
+                            <Bell size={16} className="text-yellow-500" />
+                            Set Reminder
                         </button>
                         <button
                             onClick={handleCopy}
@@ -127,7 +139,7 @@ export default function ItemCard({ item, onDelete, onEdit }) {
                 ) : item.type === 'file' ? (
                     <div className="flex items-center p-2 bg-gray-100 dark:bg-slate-700 rounded text-xs">
                         <FileIcon size={14} className="mr-2 flex-shrink-0" />
-                        <span className="truncate">{item.content}</span>
+                        <span className="truncate">{item.content.split('/').pop()}</span>
                     </div>
                 ) : (
                     item.content
